@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rashid Digi Campus — Student Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{--p:#0b817a;--p2:#16b8a6;--deep:#063b47;--bg:#eef8f7;--ink:#102f43;--muted:#6c7f8b;--line:#d9e8e7;--card:#fff;--danger:#b72f2f;--shadow:0 18px 55px rgba(5,58,69,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.hide{display:none!important}
+.logo{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,var(--p2),var(--p));display:grid;place-items:center;color:#fff;font-weight:1000;font-size:31px;box-shadow:0 10px 25px rgba(11,127,120,.25);position:relative}.logo:after{content:"";position:absolute;inset:6px;border:2px solid rgba(255,255,255,.65);border-radius:13px}.logo span{position:relative;z-index:2}.mini-logo{width:44px;height:44px;border-radius:14px;font-size:24px}
+.btn{border-radius:13px;padding:13px 17px;font-weight:850;transition:.2s}.btn:hover{transform:translateY(-1px)}.primary{color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 9px 22px rgba(11,127,120,.18)}.soft{color:var(--p);background:#e5f6f4}.danger{color:#a72d2d;background:#fff0ef}.full{width:100%;margin-top:14px}.muted{color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:9999;background:#123247;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:var(--shadow);max-width:min(480px,calc(100vw - 44px))}.toast.bad{background:#a82f2f}.toast.good{background:#08745e}
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;background:radial-gradient(circle at 15% 20%,#126f78 0,#063b47 48%,#042f39 100%);overflow:hidden}.auth-left{padding:6vw;display:flex;flex-direction:column;justify-content:center;color:#fff;position:relative}.auth-left:before,.auth-left:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.08);border-radius:50%}.auth-left:before{width:520px;height:520px;right:-250px;top:-150px}.auth-left:after{width:360px;height:360px;left:-210px;bottom:-170px}.brandline{display:flex;align-items:center;gap:14px}.brandline b{font-size:20px}.hero-title{font-size:clamp(44px,5.5vw,78px);line-height:.98;letter-spacing:-2px;margin:35px 0 16px;max-width:720px}.hero-sub{font-size:20px;color:#d3eeee;max-width:620px}.feature-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.pill{padding:9px 13px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);border-radius:999px;font-weight:750;color:#e9ffff}.owner-card{margin-top:34px;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:19px;width:min(540px,100%)}.owner-card img,.avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.auth-right{display:flex;align-items:center;justify-content:center;padding:28px}.auth-card{background:#fff;border-radius:32px;padding:42px;width:min(590px,100%);box-shadow:0 30px 80px rgba(0,0,0,.22);max-height:94vh;overflow:auto}.auth-card h1{font-size:34px;margin:14px 0 7px}.auth-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.tag{padding:8px 11px;border-radius:999px;background:#e7f6f4;color:var(--p);font-weight:900;font-size:12px}.field{margin-top:16px}.field label{display:block;font-weight:850;margin:0 0 7px}.field input,.field select,.field textarea{width:100%;padding:14px 15px;border:1px solid #d4e4e3;border-radius:13px;background:#fff;outline:0}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px #0b7f7813}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice{padding:13px 14px;border-radius:13px;background:#f0f8f7;color:#315d67;margin-top:16px;font-size:14px}.notice.warn{background:#fff4ed;color:#8b4a1f}.switch{text-align:center;margin-top:18px}.link{color:var(--p);font-weight:900;cursor:pointer}.secret{font-size:12px;color:#84949d;margin-top:10px;text-align:center}.otp-panel{margin-top:18px;padding:17px;border:1px solid var(--line);background:#f7fbfb;border-radius:17px}.otp-panel h3{margin:0 0 5px}.otp-actions{display:flex;gap:9px}.otp-actions .btn{flex:1}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;z-index:100;left:0;top:0;bottom:0;width:270px;background:#fff;border-right:1px solid var(--line);padding:18px 15px}.brand{display:flex;gap:11px;align-items:center;padding:7px 8px 20px;border-bottom:1px solid var(--line)}.brand b{display:block}.brand small{color:var(--muted)}.nav{display:grid;gap:6px;margin-top:18px}.nav button{width:100%;background:transparent;color:#3c5867;text-align:left;padding:13px 14px;border-radius:13px;font-weight:850}.nav button:hover,.nav button.active{background:#e6f7f5;color:var(--p)}.nav .logout{color:#ad3030}.main{margin-left:270px}.topbar{height:82px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:50}.top-left b{font-size:20px}.top-left small{display:block;color:var(--muted);margin-top:4px}.userbox{display:flex;align-items:center;gap:10px}.userbox .avatar{width:45px;height:45px;border-color:var(--p)}.role{font-size:11px;font-weight:950;color:var(--p);background:#e6f7f5;padding:8px 10px;border-radius:999px}.content{padding:30px}.page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.page-title h1{margin:0;font-size:32px}.page-title p{margin:6px 0 0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.stat small{color:var(--muted);font-weight:900}.stat b{display:block;font-size:32px;margin-top:8px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin-top:20px}.panel h3{margin-top:0}.actions{display:flex;flex-wrap:wrap;gap:9px}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:700px}.table th,.table td{padding:13px;border-bottom:1px solid var(--line);text-align:left}.table th{font-size:12px;color:var(--muted);text-transform:uppercase}.empty{padding:30px;text-align:center;color:var(--muted)}.profile-hero{display:flex;align-items:center;gap:18px}.profile-hero .avatar{width:105px;height:105px;border:4px solid var(--p)}.profile-name{font-size:27px;font-weight:950}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.info{background:#f5faf9;border:1px solid var(--line);padding:15px;border-radius:14px}.info small{display:block;color:var(--muted);font-weight:800;margin-bottom:5px}.info b{word-break:break-word}
+.modal{position:fixed;inset:0;background:rgba(2,34,42,.65);display:grid;place-items:center;padding:20px;z-index:500}.modal-box{background:#fff;border-radius:22px;padding:25px;width:min(700px,100%);max-height:90vh;overflow:auto}.modal-close{float:right;background:#eef5f4;border-radius:10px;padding:8px 11px}.hamb{display:none;background:#e6f7f5;color:var(--p);padding:10px;border-radius:11px;font-size:20px}.smallbtn{padding:8px 10px;border-radius:9px;background:#e6f7f5;color:var(--p);font-weight:800}.smallbtn.danger{background:#fee2e2;color:#b91c1c}
+.photo-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:170px}.profile-photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid var(--p);background:#e8f4f3;box-shadow:0 10px 25px rgba(5,58,69,.12)}.photo-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.photo-hint{font-size:12px;color:var(--muted);text-align:center;max-width:210px}.photo-preview{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid var(--p);display:block;margin:8px auto 14px;background:#eef8f7}.profile-hero-info{flex:1}.profile-hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:600px){.profile-hero{flex-direction:column;text-align:center}.profile-hero-info{width:100%}.profile-hero-actions{justify-content:center}.profile-photo{width:105px;height:105px}}
+
+.receipt{max-width:760px;margin:30px auto;background:#fff;border:2px solid #14384a;padding:30px}.receipt-head{text-align:center;border-bottom:2px solid #14384a;padding-bottom:15px}.receipt-row{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px dashed #aaa}
+@media(max-width:1000px){.auth{grid-template-columns:1fr}.auth-left{padding:45px 28px}.auth-right{padding:0 18px 30px}.auth-card{border-radius:26px}.cards{grid-template-columns:repeat(2,1fr)}.sidebar{width:78px}.sidebar .brand-text,.sidebar .nav-text{display:none}.sidebar .brand{justify-content:center}.nav button{text-align:center}.main{margin-left:78px}.hamb{display:block}.topbar{padding:0 18px}.content{padding:22px}}
+@media(max-width:600px){.auth-left{padding:35px 20px}.auth-right{padding:0 10px 20px}.auth-card{padding:25px 20px}.split,.profile-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.content{padding:15px}.page-title{align-items:flex-start;flex-direction:column}.topbar{height:70px}.role{display:none}.userbox .avatar{width:38px;height:38px}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}.receipt{margin:0;border:0}}
+
+.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:20px}
+.chart-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-height:330px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.chart-head h3{margin:0}.chart-box{height:255px;position:relative}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.kpi{background:linear-gradient(135deg,#fff,#f4fbfa);border:1px solid var(--line);border-radius:18px;padding:17px}
+.kpi small{display:block;color:var(--muted);font-weight:900}.kpi b{font-size:28px;display:block;margin-top:6px}.kpi span{font-size:12px;color:var(--muted)}
+.quick-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.student-select{background:#fff}
+@media(max-width:1000px){.dashboard-grid{grid-template-columns:1fr}.kpi-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.kpi-strip{grid-template-columns:1fr 1fr}.chart-card{padding:14px}}
+
+/* FINAL RESPONSIVE POLISH */
+html,body{min-height:100%;width:100%;overflow-x:hidden}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.auth{min-height:100svh}.field input,.field select,.field textarea{min-height:48px}.btn{min-height:46px;touch-action:manipulation}.table-wrap{width:100%;-webkit-overflow-scrolling:touch}.modal{overscroll-behavior:contain}.modal-box{width:min(720px,100%);margin:auto}
+@media(min-width:1400px){.auth-left{padding-left:7vw;padding-right:5vw}.auth-card{width:min(640px,100%)}.content{padding:34px 38px}.sidebar{width:290px}.main{margin-left:290px}}
+@media(max-width:1100px) and (min-width:601px){.auth{grid-template-columns:1fr}.auth-left{padding:42px 34px 28px}.auth-right{padding:0 24px 32px}.auth-card{width:min(720px,100%)}.sidebar{width:82px}.main{margin-left:82px}.sidebar .brand-text,.sidebar .nav-text{display:none}.sidebar .brand{justify-content:center}.nav button{text-align:center}.hamb{display:block}}
+@media(max-width:600px){
+body{font-size:14px}.auth{display:flex;flex-direction:column;min-height:100svh}.auth-left{padding:24px 16px 20px}.brandline{gap:10px}.brandline b{font-size:17px}.hero-title{font-size:clamp(36px,11vw,52px);letter-spacing:-1.5px;margin:24px 0 12px}.hero-sub{font-size:15px;line-height:1.5}.feature-row{gap:7px;margin-top:18px}.pill{font-size:12px;padding:7px 9px}.owner-card{margin-top:20px;padding:11px 12px}.owner-card img{width:48px;height:48px}.auth-right{padding:0 8px 16px;align-items:flex-start}.auth-card{width:100%;padding:20px 15px;border-radius:22px;max-height:none;overflow:visible}.auth-card h1{font-size:28px}.tag{font-size:10px;padding:7px 8px}.split{grid-template-columns:1fr;gap:0}.field{margin-top:13px}.field input,.field select,.field textarea{padding:12px 13px;border-radius:12px}.notice{font-size:13px;line-height:1.45}.otp-panel{padding:14px;margin-top:14px}.otp-actions{flex-direction:column}.otp-actions .btn{width:100%}.otp-panel input{letter-spacing:3px;text-align:center;font-weight:900;font-size:20px}.sidebar{width:min(86vw,300px);transform:translateX(-105%);transition:transform .22s ease;box-shadow:18px 0 55px rgba(5,58,69,.22);padding:14px 12px}.sidebar.mobile-open{transform:translateX(0)}.sidebar .brand-text,.sidebar .nav-text{display:block}.sidebar .brand{justify-content:flex-start}.nav button{text-align:left;padding:13px 12px;min-height:46px}.main{margin-left:0;min-width:0}.topbar{height:66px;padding:0 10px;gap:8px}.hamb{display:block;font-size:19px;padding:8px 10px}.top-left{display:flex;align-items:center;gap:9px;min-width:0}.top-left b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-left small{display:none}.role{display:none}.userbox .avatar{width:38px;height:38px}.content{padding:12px}.page-title{margin-bottom:14px;gap:12px}.page-title h1{font-size:27px}.page-title p{font-size:13px;line-height:1.4}.page-title>.btn{width:100%}.cards,.kpi-strip{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:14px;border-radius:15px}.stat b{font-size:24px}.stat small{font-size:10px}.kpi{padding:13px;border-radius:15px}.kpi b{font-size:23px}.kpi span{font-size:10px}.panel,.chart-card{padding:14px;border-radius:16px;margin-top:12px}.dashboard-grid{grid-template-columns:1fr;gap:12px}.chart-card{min-height:270px}.chart-box{height:205px}.table{min-width:760px}.table th,.table td{padding:11px 9px;font-size:12px}.modal{padding:8px;align-items:end}.modal-box{width:100%;max-height:92svh;border-radius:20px 20px 12px 12px;padding:18px 14px}.profile-hero{flex-direction:column;text-align:center;gap:12px}.profile-photo{width:110px;height:110px}.profile-grid{grid-template-columns:1fr;gap:9px}.profile-hero-info{width:100%}.profile-hero-actions,.photo-actions{justify-content:center}.profile-hero-actions .btn,.photo-actions .btn{width:100%}.receipt{margin:0;padding:18px;border:0;max-width:100%}.receipt-row{gap:12px;font-size:13px}.toast{left:10px;right:10px;bottom:10px;max-width:none;text-align:center;font-size:13px}}
+@media(max-width:380px){.cards,.kpi-strip{grid-template-columns:1fr}.hero-title{font-size:34px}.auth-card{padding:18px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<div id="toast" class="toast hide"></div>
+
+<section id="auth" class="auth">
+  <div class="auth-left">
+    <div class="brandline"><div class="logo"><span>R</span></div><div><b>Rashid Digi Campus</b><div style="color:#c7e7e6">Management System</div></div></div>
+    <h1 class="hero-title">Smart campus.<br>Simple control.</h1>
+    <p class="hero-sub">A professional student management system for students, teachers and campus administration.</p>
+    <div class="feature-row"><span class="pill">🎓 Students</span><span class="pill">👨‍🏫 Teachers</span><span class="pill">📅 Attendance</span><span class="pill">📊 Results</span><span class="pill">📚 Courses</span><span class="pill">💳 Fees & Receipt</span></div>
+    <div class="owner-card"><img src="https://i.ibb.co/fYhXMv4c/4714.jpg"><div><b>MUHAMMAD ARMAN RASHID</b><br><small>Founder & Owner • Rashid Digi Campus</small></div></div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <div id="loginView">
+        <div class="auth-head"><div class="logo mini-logo"><span>R</span></div><span class="tag">SECURE ACCESS</span></div>
+        <h1>Welcome back</h1>
+        <p class="muted">Owner can use ID + password. Students/Teachers can use User ID + password or Gmail OTP. User ID login uses secure Supabase Auth mapping.</p>
+        <div class="notice">🔐 <b>Owner ID:</b> RDC-OWNER &nbsp; | &nbsp; Owner Gmail: mohammadarmanrashid@gmail.com</div>
+
+        <div class="field"><label>Owner / User ID</label><input id="loginId" placeholder="RDC-OWNER or Student User ID" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password"></div>
+        <button id="passwordBtn" class="btn primary full" onclick="passwordLogin()">Login →</button>
+        <button class="btn soft full" onclick="showForgotOwner()">Forgot Owner Password / Reset with Gmail OTP</button>
+
+        <div style="height:1px;background:var(--line);margin:24px 0"></div>
+
+        <div class="field"><label>Student / Teacher Gmail OTP Login</label><input id="loginEmail" type="email" placeholder="name@gmail.com" autocomplete="email"></div>
+        <button id="otpLoginBtn" class="btn soft full" onclick="sendLoginOtp()">Send Gmail OTP</button>
+        <div id="loginOtpBox" class="otp-panel hide">
+          <h3>Enter Gmail OTP</h3><p class="muted" id="loginOtpText">Check your Gmail.</p>
+          <div class="field"><input id="loginOtp" maxlength="10" autocomplete="one-time-code" inputmode="numeric" placeholder="Enter OTP"></div>
+          <div class="otp-actions"><button class="btn primary" id="loginVerifyBtn" class="btn primary" onclick="verifyLoginOtp()">Verify & Login</button><button class="btn soft" id="loginResendBtn" class="btn soft" onclick="resendLoginOtp()">Resend OTP</button></div>
+        </div>
+        <div class="switch">New student/teacher? <span class="link" onclick="showSignup()">Create Account</span></div>
+      </div>
+
+      <div id="signupView" class="hide">
+        <div class="auth-head"><div class="logo mini-logo"><span>R</span></div><span class="tag">CREATE ACCOUNT</span></div>
+        <h1>Create account</h1>
+        <p class="muted">Create your User ID and password, then verify the Gmail OTP.</p>
+        <div class="split">
+          <div class="field"><label>Account Type</label><select id="regRole"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
+          <div class="field"><label>Full Name</label><input id="regName" placeholder="Full name"></div>
+        </div>
+        <div class="split">
+          <div class="field"><label>Mobile Number</label><input id="regMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+          <div class="field"><label>Gmail</label><input id="regEmail" type="email" placeholder="name@gmail.com"></div>
+        </div>
+        <div class="split">
+          <div class="field"><label>Create User ID</label><input id="regUid" placeholder="e.g. Hifza786"></div>
+          <div class="field"><label>Create Password</label><input id="regPass" type="password" placeholder="Minimum 6 characters"></div>
+        </div>
+        <div class="field"><label>Confirm Password</label><input id="regPass2" type="password" placeholder="Repeat password"></div>
+        <button id="signupBtn" class="btn primary full" onclick="startSignup()">Send OTP to Gmail →</button>
+        <div id="signupOtpBox" class="otp-panel hide">
+          <h3>Verify your Gmail</h3><p class="muted" id="signupOtpText">OTP sent.</p>
+          <div class="field"><input id="signupOtp" maxlength="10" autocomplete="one-time-code" inputmode="numeric" placeholder="Enter OTP"></div>
+          <div class="otp-actions"><button class="btn primary" id="signupVerifyBtn" class="btn primary" onclick="verifySignupOtp()">Verify & Create</button><button class="btn soft" id="signupResendBtn" class="btn soft" onclick="resendSignupOtp()">Resend OTP</button></div>
+        </div>
+        <div class="switch">Already have an account? <span class="link" onclick="showLogin()">Login</span></div>
+      </div>
+
+      <div id="forgotView" class="hide">
+        <div class="auth-head"><div class="logo mini-logo"><span>R</span></div><span class="tag">OWNER RECOVERY</span></div>
+        <h1>Reset Owner Password</h1>
+        <p class="muted">A password-reset OTP will be sent to the Owner Gmail. The Owner Auth account must already exist in Supabase.</p>
+        <div class="notice">Owner Gmail: <b>mohammadarmanrashid@gmail.com</b><br><small>OTP reset never creates a new Owner account.</small></div>
+        <button id="forgotSendBtn" class="btn primary full" onclick="sendOwnerResetOtp()">Send Owner Reset OTP</button>
+        <div id="forgotOtpBox" class="otp-panel hide">
+          <div class="field"><label>Enter OTP</label><input id="forgotOtp" maxlength="10" autocomplete="one-time-code" inputmode="numeric" placeholder="Enter OTP"></div>
+          <button id="ownerVerifyBtn" class="btn primary full" onclick="verifyOwnerResetOtp()">Verify OTP</button><button id="ownerResendBtn" class="btn soft full" onclick="resendOwnerResetOtp()">Resend Owner OTP</button>
+        </div>
+        <div id="newOwnerPassBox" class="hide">
+          <div class="field"><label>New Owner Password</label><input id="newOwnerPass" type="password" placeholder="New password"></div>
+          <div class="field"><label>Confirm New Password</label><input id="newOwnerPass2" type="password" placeholder="Repeat password"></div>
+          <button class="btn primary full" onclick="saveOwnerPassword()">Set New Password</button>
+        </div>
+        <div class="switch"><span class="link" onclick="showLogin()">← Back to Login</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="app" class="app">
+<aside id="sidebar" class="sidebar">
+  <div class="brand"><div class="logo mini-logo"><span>R</span></div><div class="brand-text"><b>Rashid Digi Campus</b><small>Management System</small></div></div>
+  <nav class="nav">
+    <button data-page="dashboard" onclick="go('dashboard')">🏠 <span class="nav-text">Dashboard</span></button>
+    <button data-page="students" onclick="go('students')">🎓 <span class="nav-text">Students</span></button>
+    <button data-page="teachers" onclick="go('teachers')">👨‍🏫 <span class="nav-text">Teachers</span></button>
+    <button data-page="attendance" onclick="go('attendance')">📅 <span class="nav-text">Attendance</span></button>
+    <button data-page="results" onclick="go('results')">📊 <span class="nav-text">Results</span></button>
+    <button data-page="courses" onclick="go('courses')">📚 <span class="nav-text">Courses</span></button>
+    <button data-page="fees" onclick="go('fees')">💳 <span class="nav-text">Fees & Receipts</span></button>
+    <button data-page="profile" onclick="go('profile')">👤 <span class="nav-text">Profile</span></button>
+    <button class="logout" onclick="logout()">🚪 <span class="nav-text">Logout</span></button>
+  </nav>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="hamb" onclick="toggleSide()">☰</button><b id="pageTitle">Dashboard</b><small id="pageSub">Rashid Digi Campus</small></div><div class="userbox"><span id="roleBadge" class="role">OWNER</span><img id="topAvatar" class="avatar" src="https://i.ibb.co/fYhXMv4c/4714.jpg"></div></header>
+<div id="content" class="content"></div>
+</main>
+</section>
+
+<div id="modal" class="modal hide"><div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+<div id="printArea" class="hide"></div>
+
+<script>
+const SUPABASE_URL="https://hsdtcofpguzgnygdualp.supabase.co";
+const SUPABASE_KEY="sb_publishable_oU1Wz0IP7AX-d5EAQMCGWw_kYllqTZo";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const OWNER_EMAIL="mohammadarmanrashid@gmail.com";
+const OWNER_ID="RDC-OWNER";
+const OWNER_NAME="MUHAMMAD ARMAN RASHID";
+const OWNER_PHOTO="https://i.ibb.co/fYhXMv4c/4714.jpg";
+const OWNER_WHATSAPP="4rma9.rashid_";
+let sessionUser=null,currentRole=null,pendingSignup=null,pendingLoginEmail="",resetVerified=false,currentProfilePhoto="";
+const $=id=>document.getElementById(id);
+function esc(x){return String(x??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]))}
+function v(id){return $(id)?.value?.trim()||""}
+function today(){return new Date().toISOString().slice(0,10)}
+function errText(e){return e?.message||e?.error_description||"Something went wrong."}
+function toast(text,bad=false){const t=$("toast");t.textContent=text;t.className="toast "+(bad?"bad":"good");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.add("hide"),5000)}
+function busy(id,on,text){const b=$(id);if(!b)return;b.disabled=on;if(on){b.dataset.old=b.textContent;b.textContent=text||"Please wait…"}else b.textContent=b.dataset.old||b.textContent}
+function toggleSide(){$("sidebar").classList.toggle("mobile-open")}
+document.addEventListener("click",e=>{if(window.innerWidth<=600&&$("sidebar")?.classList.contains("mobile-open")&&!e.target.closest("#sidebar")&&!e.target.closest(".hamb"))$("sidebar").classList.remove("mobile-open")});
+function closeModal(){$("modal").classList.add("hide")}
+function openModal(html){$("modalBody").innerHTML=html;$("modal").classList.remove("hide")}
+function showLogin(){$("loginView").classList.remove("hide");$("signupView").classList.add("hide");$("forgotView").classList.add("hide");$("signupOtpBox").classList.add("hide");$("loginOtpBox").classList.add("hide");pendingSignup=null;resetVerified=false}
+function showSignup(){$("loginView").classList.add("hide");$("signupView").classList.remove("hide");$("forgotView").classList.add("hide")}
+function showForgotOwner(){$("loginView").classList.add("hide");$("signupView").classList.add("hide");$("forgotView").classList.remove("hide");$("forgotOtpBox").classList.add("hide");$("newOwnerPassBox").classList.add("hide");resetVerified=false}
+
+async function findCampusAccount(identifier){
+ const key=String(identifier||"").trim();
+ if(!key)return null;
+ // Login happens before a Supabase session exists, so normal table SELECTs may be blocked by RLS.
+ // The SECURITY DEFINER RPC maps User ID/email to the Auth email safely.
+ try{
+   const rpc=await db.rpc("find_campus_account_for_login",{p_identifier:key});
+   if(!rpc.error&&rpc.data?.length)return rpc.data[0];
+ }catch(_){}
+ // Fallback if the RPC has not been installed yet.
+ try{
+   if(key.includes("@")){
+     const e=key.toLowerCase();
+     const s=await db.from("students").select("id,student_id,full_name,email,mobile,auth_id").ilike("email",e).limit(1).maybeSingle();
+     if(!s.error&&s.data?.email)return {...s.data,role:"student"};
+     const t=await db.from("teachers").select("id,teacher_id,full_name,email,mobile,auth_id").ilike("email",e).limit(1).maybeSingle();
+     if(!t.error&&t.data?.email)return {...t.data,role:"teacher"};
+     const p=await db.from("profiles").select("id,user_id,full_name,email,mobile,role").ilike("email",e).limit(1).maybeSingle();
+     if(!p.error&&p.data?.email)return {...p.data,role:p.data.role||"student"};
+   }else{
+     const id=key;
+     const s=await db.from("students").select("id,student_id,full_name,email,mobile,auth_id").ilike("student_id",id).limit(1).maybeSingle();
+     if(!s.error&&s.data?.email)return {...s.data,role:"student"};
+     const t=await db.from("teachers").select("id,teacher_id,full_name,email,mobile,auth_id").ilike("teacher_id",id).limit(1).maybeSingle();
+     if(!t.error&&t.data?.email)return {...t.data,role:"teacher"};
+     const p=await db.from("profiles").select("id,user_id,full_name,email,mobile,role").ilike("user_id",id).limit(1).maybeSingle();
+     if(!p.error&&p.data?.email)return {...p.data,role:p.data.role||"student"};
+   }
+ }catch(_){}
+ return null;
+}
+async function findCampusAccountByEmail(email){return findCampusAccount(String(email||"").trim().toLowerCase())}
+async function findCampusAccountByUserId(userId){return findCampusAccount(String(userId||"").trim())}
+
+async function passwordLogin(){
+ const id=v("loginId"),pass=$("loginPass").value;
+ if(!id||!pass)return toast("User ID aur password enter karo.",true);
+ const isOwner=id.toLowerCase()===OWNER_ID.toLowerCase();
+ let email=null;
+ if(isOwner)email=OWNER_EMAIL;
+ else{
+   const account=await findCampusAccountByUserId(id);
+   if(!account?.email)return toast("User ID nahi mila. Supabase me login RPC SQL Run karke dobara try karo.",true);
+   email=String(account.email).trim().toLowerCase();
+ }
+ busy("passwordBtn",true,"Signing in…");
+ const r=await db.auth.signInWithPassword({email,password:pass});
+ busy("passwordBtn",false);
+ if(r.error)return toast("Login failed: "+errText(r.error),true);
+ if(!r.data?.user)return toast("Login session nahi mila.",true);
+ sessionUser=r.data.user;
+ currentRole=isOwner?"owner":null;
+ await loadRole();
+ enterApp();
+}
+
+async function sendLoginOtp(){
+ const e=v("loginEmail").toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return toast("Valid Gmail enter karo.",true);
+ // Let Supabase Auth check the account. Do not pre-query public tables because RLS can block anonymous users.
+ busy("otpLoginBtn",true,"Sending OTP…");
+ const r=await db.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,shouldCreateSession:false}});
+ busy("otpLoginBtn",false);
+ if(r.error)return toast("OTP send failed: "+errText(r.error),true);
+ pendingLoginEmail=e;
+ $("loginOtp").value="";
+ $("loginOtpBox").classList.remove("hide");
+ $("loginOtpText").textContent="Latest OTP sent to "+e+". Sirf sabse naya OTP enter karo.";
+ startOtpCooldown("loginResendBtn","login");
+ toast("Latest OTP sent successfully.");
+}
+
+async function resendLoginOtp(){
+ if(!pendingLoginEmail)return toast("Email missing. OTP dobara send karo.",true);if(window.__loginOtpCooldown>0)return toast("Please "+window.__loginOtpCooldown+" seconds wait karo.",true);const e=pendingLoginEmail;
+ busy("loginResendBtn",true,"Sending…");const r=await db.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,shouldCreateSession:false}});busy("loginResendBtn",false);if(r.error)return toast("Resend failed: "+errText(r.error),true);$("loginOtp").value="";startOtpCooldown("loginResendBtn","login");toast("New/latest login OTP sent. Sirf latest code use karo.");
+}
+async function verifyLoginOtp(){
+ const token=cleanOtp("loginOtp");if(!validOtp(token))return toast("OTP 6-10 digits ka hona chahiye.",true);if(!pendingLoginEmail)return toast("Email missing. OTP dobara send karo.",true);
+ busy("loginVerifyBtn",true,"Verifying…");const r=await db.auth.verifyOtp({email:pendingLoginEmail,token,type:"email"});busy("loginVerifyBtn",false);
+ if(r.error)return toast(otpErrorMessage(r.error),true);if(!r.data?.user)return toast("OTP verify hua lekin login session nahi mila.",true);sessionUser=r.data.user;await loadRole();enterApp();
+}
+async function startSignup(){
+ const d={role:v("regRole"),name:v("regName"),mobile:v("regMobile").replace(/\D/g,""),email:v("regEmail").toLowerCase(),uid:v("regUid").trim(),pass:$("regPass").value},pass2=$("regPass2").value;
+ if(!d.name||!d.mobile||!d.email||!d.uid||!d.pass||!pass2)return toast("Saari details fill karo.",true);
+ if(d.mobile.length!==10)return toast("Mobile number 10 digits ka hona chahiye.",true);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return toast("Gmail address check karo.",true);
+ if(d.pass.length<6)return toast("Password minimum 6 characters ka hona chahiye.",true);
+ if(d.pass!==pass2)return toast("Passwords match nahi karte.",true);
+ const exists=await db.from("profiles").select("id,user_id,email").or("user_id.eq."+d.uid+",email.eq."+d.email).limit(1).maybeSingle();
+ if(exists.error)return toast("Profile lookup failed: "+errText(exists.error),true);
+ if(exists.data)return toast("User ID ya Gmail already registered hai.",true);
+ pendingSignup=d;busy("signupBtn",true,"Sending latest OTP…");
+ const r=await db.auth.signInWithOtp({email:d.email,options:{shouldCreateUser:true,shouldCreateSession:false,data:{role:d.role,name:d.name,user_id:d.uid,mobile:d.mobile}}});
+ busy("signupBtn",false);
+ if(r.error){pendingSignup=null;return toast("OTP send failed: "+errText(r.error),true)}
+ $("signupOtp").value="";$("signupOtpBox").classList.remove("hide");$("signupOtpText").textContent="Latest OTP sent to "+d.email+". Gmail ka sabse naya OTP hi enter karo.";startOtpCooldown("signupResendBtn","signup");toast("Latest OTP sent. Purana OTP invalid ho sakta hai.")
+}
+async function resendSignupOtp(){
+ if(!pendingSignup)return toast("Signup session expired. Dobara details fill karo.",true);
+ if(window.__signupOtpCooldown>0)return toast("Please "+window.__signupOtpCooldown+" seconds wait karo.",true);
+ const d=pendingSignup;busy("signupResendBtn",true,"Sending…");
+ const r=await db.auth.resend({type:"signup",email:d.email});
+ if(r.error){
+   const fallback=await db.auth.signInWithOtp({email:d.email,options:{shouldCreateUser:true,shouldCreateSession:false,data:{role:d.role,name:d.name,user_id:d.uid,mobile:d.mobile}}});
+   if(fallback.error){busy("signupResendBtn",false);return toast("Resend failed: "+errText(fallback.error),true)}
+ }
+ busy("signupResendBtn",false);$("signupOtp").value="";$("signupOtpText").textContent="NEW latest OTP sent to "+d.email+". Sirf naya OTP use karo.";startOtpCooldown("signupResendBtn","signup");toast("New OTP sent. Ab sirf latest code enter karo.")
+}
+async function verifySignupOtp(){
+ if(!pendingSignup)return toast("Signup session expired. Dobara signup karo.",true);
+ const token=cleanOtp("signupOtp");
+ if(!/^\d{6,10}$/.test(token))return toast("OTP digits only enter karo (6-10 digits).",true);
+ const d=pendingSignup;busy("signupVerifyBtn",true,"Verifying…");
+ const r=await db.auth.verifyOtp({email:d.email,token,type:"email"});
+ busy("signupVerifyBtn",false);
+ if(r.error)return toast(otpErrorMessage(r.error)+" Latest OTP use karke dobara try karo.",true);
+ if(!r.data?.user)return toast("OTP verify hua lekin account session nahi mila. Dobara latest OTP bhejo.",true);
+ sessionUser=r.data.user;
+ const up=await db.auth.updateUser({password:d.pass,data:{role:d.role,name:d.name,user_id:d.uid,mobile:d.mobile}});
+ if(up.error){await db.auth.signOut();return toast("Password setup failed: "+errText(up.error),true)}
+ const pq=await db.from("profiles").upsert({id:sessionUser.id,user_id:d.uid,full_name:d.name,email:d.email,mobile:d.mobile,role:d.role},{onConflict:"id"});
+ if(pq.error)return toast("Profile save failed: "+errText(pq.error),true);
+ if(d.role==="student"){
+   const sq=await db.from("students").insert({auth_id:sessionUser.id,student_id:d.uid,full_name:d.name,email:d.email,mobile:d.mobile,admission_date:today(),status:"Active"});
+   if(sq.error)return toast("Account created, but Student record could not be saved: "+errText(sq.error),true)
+ }else{
+   const tq=await insertTeacher({auth_id:sessionUser.id,teacher_id:d.uid,full_name:d.name,email:d.email,mobile:d.mobile,status:"Active"});
+   if(tq.error)return toast("Account created, but Teacher record could not be saved: "+errText(tq.error),true)
+ }
+ currentRole=d.role;pendingSignup=null;toast("Account created successfully.");setTimeout(enterApp,600)
+}
+function startOtpCooldown(buttonId,kind="signup"){
+ const key=kind==="login"?"__loginOtpCooldown":kind==="owner"?"__ownerOtpCooldown":"__signupOtpCooldown";
+ window[key]=60;const b=$(buttonId);if(!b)return;b.disabled=true;
+ const tick=()=>{if(window[key]<=0){b.disabled=false;b.textContent="Resend OTP";return}b.textContent="Resend OTP ("+window[key]+"s)";window[key]--;setTimeout(tick,1000)};tick()
+}
+
+function cleanOtp(id){return String($(id)?.value||"").replace(/\D/g,"").slice(0,10)}
+function validOtp(token){return /^\d{6,10}$/.test(token)}
+function otpErrorMessage(e){const m=errText(e);if(/expired|invalid|otp_expired|token/i.test(m))return "OTP invalid/expired hai. Gmail se sabse latest OTP use karo.";if(/rate|too many|429/i.test(m))return "OTP limit temporarily reached. Thodi der baad dobara OTP bhejo.";return "OTP error: "+m}
+async function sendOwnerResetOtp(){
+  if(window.__ownerOtpCooldown>0)return toast("Please "+window.__ownerOtpCooldown+" seconds wait karo.",true);
+  busy("forgotSendBtn",true,"Checking Owner account…");
+  const r=await db.auth.signInWithOtp({
+    email:OWNER_EMAIL,
+    options:{shouldCreateUser:false,shouldCreateSession:false}
+  });
+  busy("forgotSendBtn",false);
+  if(r.error){
+    const m=errText(r.error);
+    if(/signup|signups not allowed|user not found|not found/i.test(m)){
+      return toast("Owner Auth account nahi mila. Supabase → Authentication → Users me pehle "+OWNER_EMAIL+" ka Owner account create karo. Reset OTP naya account create nahi karta.",true);
+    }
+    return toast("Owner reset OTP send failed: "+m,true);
+  }
+  $("forgotOtp").value="";
+  $("forgotOtpBox").classList.remove("hide");
+  $("newOwnerPassBox").classList.add("hide");
+  resetVerified=false;
+  startOtpCooldown("ownerResendBtn","owner");
+  toast("Owner reset OTP sent to Gmail. Sirf latest OTP use karo.");
+}
+async function resendOwnerResetOtp(){
+  if(window.__ownerOtpCooldown>0)return toast("Please "+window.__ownerOtpCooldown+" seconds wait karo.",true);
+  return sendOwnerResetOtp();
+}
+async function verifyOwnerResetOtp(){
+  const token=cleanOtp("forgotOtp");
+  if(!validOtp(token))return toast("OTP 6-10 digits ka hona chahiye.",true);
+  busy("ownerVerifyBtn",true,"Verifying Owner OTP…");
+  const r=await db.auth.verifyOtp({email:OWNER_EMAIL,token,type:"email"});
+  busy("ownerVerifyBtn",false);
+  if(r.error)return toast(otpErrorMessage(r.error),true);
+  if(!r.data?.user)return toast("OTP verify hua lekin Owner session nahi mila.",true);
+  if(String(r.data.user.email||"").toLowerCase()!==OWNER_EMAIL.toLowerCase()){
+    await db.auth.signOut();
+    return toast("Verified account Owner Gmail se match nahi karta.",true);
+  }
+  sessionUser=r.data.user;
+  resetVerified=true;
+  $("newOwnerPassBox").classList.remove("hide");
+  toast("Owner OTP verified. Ab new password set karo.");
+}
+async function saveOwnerPassword(){
+  if(!resetVerified||!sessionUser)return toast("Pehle Owner OTP verify karo.",true);
+  const p=$("newOwnerPass").value,p2=$("newOwnerPass2").value;
+  if(p.length<6)return toast("Password minimum 6 characters ka hona chahiye.",true);
+  if(p!==p2)return toast("Passwords match nahi karte.",true);
+  const r=await db.auth.updateUser({password:p});
+  if(r.error)return toast("Owner password update failed: "+errText(r.error),true);
+  toast("Owner password successfully changed. Ab new password se login karo.");
+  await db.auth.signOut();
+  sessionUser=null;
+  resetVerified=false;
+  $("forgotOtpBox").classList.add("hide");
+  $("newOwnerPassBox").classList.add("hide");
+  $("forgotOtp").value="";
+  $("newOwnerPass").value="";
+  $("newOwnerPass2").value="";
+  setTimeout(showLogin,800)
+}
+async function loadRole(){
+ currentProfilePhoto="";
+ if(!sessionUser)return;
+ const email=(sessionUser.email||"").toLowerCase();
+ if(email===OWNER_EMAIL.toLowerCase()){currentRole="owner";currentProfilePhoto=OWNER_PHOTO;return}
+ // New accounts store role/photo in Auth metadata, so login does not depend on public-table RLS.
+ const meta=sessionUser.user_metadata||{};
+ if(meta.role){
+   currentRole=meta.role;
+   currentProfilePhoto=localStorage.getItem(`rdc_profile_photo_${sessionUser.id}`)||meta.photo_url||"";
+ }
+ try{
+   const q=await db.from("profiles").select("role,full_name,user_id,mobile,email,photo_url").eq("id",sessionUser.id).maybeSingle();
+   if(!q.error&&q.data?.role){
+     currentRole=q.data.role;
+     currentProfilePhoto=localStorage.getItem(`rdc_profile_photo_${sessionUser.id}`)||q.data.photo_url||currentProfilePhoto||"";
+     return;
+   }
+ }catch(_){}
+ try{
+   const s=await db.from("students").select("student_id,full_name,email,mobile,photo_url").eq("auth_id",sessionUser.id).maybeSingle();
+   if(!s.error&&s.data){
+     currentRole="student";
+     currentProfilePhoto=localStorage.getItem(`rdc_profile_photo_${sessionUser.id}`)||s.data.photo_url||currentProfilePhoto||"";
+     return;
+   }
+ }catch(_){}
+ try{
+   const t=await db.from("teachers").select("teacher_id,full_name,email,mobile,photo_url").eq("auth_id",sessionUser.id).maybeSingle();
+   if(!t.error&&t.data){
+     currentRole="teacher";
+     currentProfilePhoto=localStorage.getItem(`rdc_profile_photo_${sessionUser.id}`)||t.data.photo_url||currentProfilePhoto||"";
+     return;
+   }
+ }catch(_){}
+ currentRole=currentRole||meta.role||"student";
+ currentProfilePhoto=localStorage.getItem(`rdc_profile_photo_${sessionUser.id}`)||meta.photo_url||currentProfilePhoto||"";
+}
+
+function defaultProfilePhoto(){return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="#e6f7f5"/><circle cx="100" cy="78" r="38" fill="#0b817a"/><path d="M35 190c8-52 42-78 65-78s57 26 65 78" fill="#0b817a"/><text x="100" y="108" text-anchor="middle" font-size="26" fill="white" font-family="Arial">RDC</text></svg>')}
+function enterApp(){$("auth").style.display="none";$('app').style.display="block";$('roleBadge').textContent=(currentRole||"student").toUpperCase();$('topAvatar').src=currentRole==="owner"?OWNER_PHOTO:(currentProfilePhoto||defaultProfilePhoto());go("dashboard")}
+async function logout(){await db.auth.signOut();location.reload()}
+function ownerOnly(){if(currentRole!=="owner"){toast("Only Owner can perform this action.",true);return false}return true}
+function go(page){
+ document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=page==="fees"?"Fees & Receipts":page[0].toUpperCase()+page.slice(1);$("pageSub").textContent=currentRole==="owner"?OWNER_NAME:"Rashid Digi Campus";
+ const fn={dashboard,students,teachers,attendance,results,courses,fees,profile}[page];if(fn)fn();$("sidebar").classList.remove("mobile-open")
+}
+async function countRows(table){const q=await db.from(table).select("*",{count:"exact",head:true});return q.error?"—":(q.count||0)}
+async function dashboard(){
+ $("content").innerHTML='<div class="page-title"><div><h1>Dashboard</h1><p class="muted">Loading Power BI-style campus analytics…</p></div></div>';
+ const [studentsQ,teachersQ,attendanceQ,feesQ] = await Promise.all([
+   db.from("students").select("student_id,full_name,course,status"),
+   db.from("teachers").select("teacher_id,full_name,status"),
+   db.from("attendance").select("student_id,status,attendance_date,created_at"),
+   db.from("fees").select("*")
+ ]);
+ const studentsData=studentsQ.data||[], teachersData=teachersQ.data||[], attendanceData=attendanceQ.data||[], feesData=feesQ.data||[];
+ const feeRows=feesData;
+ const feeTotal=feeRows.reduce((s,r)=>s+Number(r.amount||r.paid_amount||r.fee_amount||0),0);
+ const present=attendanceData.filter(r=>String(r.status||"").toLowerCase()==="present").length;
+ const absent=attendanceData.filter(r=>String(r.status||"").toLowerCase()==="absent").length;
+ const late=attendanceData.filter(r=>String(r.status||"").toLowerCase()==="late").length;
+ const activeStudents=studentsData.filter(r=>String(r.status||"active").toLowerCase()==="active").length;
+ const activeTeachers=teachersData.filter(r=>String(r.status||"active").toLowerCase()==="active").length;
+
+ $("content").innerHTML=`
+ <div class="page-title">
+   <div><h1>Dashboard</h1><p class="muted">Welcome back, ${esc(currentRole==="owner"?OWNER_NAME:(sessionUser?.user_metadata?.name||"User"))}</p></div>
+   ${currentRole==="owner"?'<button class="btn primary" onclick="refreshDashboard()">↻ Refresh Analytics</button>':""}
+ </div>
+
+ <div class="kpi-strip">
+   <div class="kpi"><small>STUDENTS</small><b>${studentsData.length}</b><span>${activeStudents} active</span></div>
+   <div class="kpi"><small>TEACHERS</small><b>${teachersData.length}</b><span>${activeTeachers} active</span></div>
+   <div class="kpi"><small>ATTENDANCE</small><b>${attendanceData.length}</b><span>${present} present</span></div>
+   <div class="kpi"><small>TOTAL FEES</small><b>₹${feeTotal.toLocaleString("en-IN")}</b><span>${feeRows.length} payment records</span></div>
+ </div>
+
+ <div class="dashboard-grid">
+   <div class="chart-card">
+     <div class="chart-head"><h3>Campus Overview</h3><span class="tag">POWER BI STYLE</span></div>
+     <div class="chart-box"><canvas id="overviewChart"></canvas></div>
+   </div>
+   <div class="chart-card">
+     <div class="chart-head"><h3>Attendance Status</h3><span class="muted">${attendanceData.length} records</span></div>
+     <div class="chart-box"><canvas id="attendanceChart"></canvas></div>
+   </div>
+   <div class="chart-card">
+     <div class="chart-head"><h3>Fee Payment Types</h3><span class="muted">Live Supabase data</span></div>
+     <div class="chart-box"><canvas id="feeChart"></canvas></div>
+   </div>
+   <div class="chart-card">
+     <div class="chart-head"><h3>Quick Control Center</h3><span class="tag">OWNER</span></div>
+     <p class="muted">Students, teachers, attendance, results and fees yahin se manage karo.</p>
+     <div class="quick-row">
+       ${currentRole==="owner"?'<button class="btn primary" onclick="addStudentForm()">+ Add Student</button><button class="btn soft" onclick="addTeacherForm()">+ Add Teacher</button>':""}
+       <button class="btn soft" onclick="go('attendance')">📅 Attendance</button>
+       <button class="btn soft" onclick="go('results')">📊 Results</button>
+       <button class="btn soft" onclick="go('fees')">💳 Fees & Receipts</button>
+     </div>
+   </div>
+ </div>
+
+ <div class="panel">
+   <h3>Recent Attendance</h3>
+   ${attendanceData.length ? `<div class="table-wrap"><table class="table"><tr><th>Student ID</th><th>Date</th><th>Status</th></tr>${attendanceData.slice(0,8).map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.attendance_date||r.date||"—")}</td><td>${esc(r.status||"—")}</td></tr>`).join("")}</table></div>` : '<div class="empty">No attendance records yet.</div>'}
+ </div>`;
+
+ window.__charts?.forEach(c=>c.destroy());
+ window.__charts=[];
+
+ const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}};
+ const overview=document.getElementById("overviewChart");
+ if(overview)window.__charts.push(new Chart(overview,{type:"doughnut",data:{labels:["Students","Teachers"],datasets:[{data:[studentsData.length,teachersData.length],borderWidth:2}]},options:common}));
+ const att=document.getElementById("attendanceChart");
+ if(att)window.__charts.push(new Chart(att,{type:"pie",data:{labels:["Present","Absent","Late"],datasets:[{data:[present,absent,late],borderWidth:2}]},options:common}));
+
+ const feeMap={};
+ feeRows.forEach(r=>{
+   const t=r.fee_type||r.payment_method||"Other";
+   feeMap[t]=(feeMap[t]||0)+Number(r.amount||r.paid_amount||r.fee_amount||0);
+ });
+ const feeLabels=Object.keys(feeMap);
+ const feeValues=feeLabels.map(k=>feeMap[k]);
+ const fee=document.getElementById("feeChart");
+ if(fee)window.__charts.push(new Chart(fee,{type:"pie",data:{labels:feeLabels.length?feeLabels:["No payments"],datasets:[{data:feeLabels.length?feeValues:[1],borderWidth:2}]},options:common}));
+}
+async function refreshDashboard(){await dashboard();toast("Dashboard analytics refreshed.");}
+
+async function students(){
+ const q=await db.from("students").select("id,auth_id,student_id,full_name,email,mobile,course,semester,father_name,address,admission_date,status,photo_url,created_at").order("created_at",{ascending:false});
+ let html=`<div class="page-title"><div><h1>Students</h1><p class="muted">Student records from Supabase.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="addStudentForm()">+ Add Student</button>':""}</div>`;
+ if(q.error)html+=errorPanel("Students load failed",q.error);else if(!q.data?.length)html+='<div class="panel empty">No student records yet.</div>';else html+=`<div class="panel table-wrap"><table class="table"><tr><th>Student ID</th><th>Full Name</th><th>Course</th><th>Mobile</th><th>Gmail</th><th>Status</th><th>Action</th></tr>${q.data.map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.full_name)}</td><td>${esc(r.course||"—")}</td><td>${esc(r.mobile||"—")}</td><td>${esc(r.email||"—")}</td><td>${esc(r.status||"Active")}</td><td>${currentRole==="owner"&&r.id?`<button class="smallbtn" onclick="deleteRow('students','id','${esc(r.id)}','Student')">Delete</button>`:"—"}</td></tr>`).join("")}</table></div>`;
+ $("content").innerHTML=html
+}
+function addStudentForm(){
+ if(!ownerOnly())return;openModal(`<h2>Add Student</h2><div class="split"><div class="field"><label>Student ID / User ID *</label><input id="s_student_id"></div><div class="field"><label>Full Name *</label><input id="s_full_name"></div></div><div class="split"><div class="field"><label>Course</label><input id="s_course" placeholder="B.C.A"></div><div class="field"><label>Semester</label><input id="s_semester" placeholder="1st Sem"></div></div><div class="split"><div class="field"><label>Mobile</label><input id="s_mobile" maxlength="10"></div><div class="field"><label>Gmail</label><input id="s_email" type="email"></div></div><div class="split"><div class="field"><label>Father Name</label><input id="s_father"></div><div class="field"><label>Status</label><select id="s_status"><option>Active</option><option>Inactive</option></select></div></div><div class="field"><label>Address</label><textarea id="s_address"></textarea></div><button class="btn primary full" onclick="saveStudent()">Save Student</button>`)
+}
+async function saveStudent(){
+ const r={student_id:v("s_student_id"),full_name:v("s_full_name"),course:v("s_course"),semester:v("s_semester"),mobile:v("s_mobile"),email:v("s_email"),father_name:v("s_father"),address:v("s_address"),admission_date:today(),status:v("s_status")||"Active"};
+ if(!r.student_id||!r.full_name)return toast("Student ID aur Full Name required hai.",true);const q=await db.from("students").insert(r);if(q.error)return toast("Student save failed: "+errText(q.error),true);closeModal();toast("Student successfully added.");students()
+}
+async function teachers(){
+ const q=await db.from("teachers").select("*").order("created_at",{ascending:false});let html=`<div class="page-title"><div><h1>Teachers</h1><p class="muted">Teacher records from Supabase.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="addTeacherForm()">+ Add Teacher</button>':""}</div>`;
+ if(q.error)html+=errorPanel("Teachers load failed",q.error);else if(!q.data?.length)html+='<div class="panel empty">No teacher records yet.</div>';else{const cols=["teacher_id","full_name","subject","mobile","email","status"];html+=`<div class="panel table-wrap"><table class="table"><tr>${cols.map(c=>`<th>${c.replaceAll("_"," ")}</th>`).join("")}<th>ACTION</th></tr>${q.data.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]??"—")}</td>`).join("")}<td>${currentRole==="owner"&&r.id?`<button class="smallbtn" onclick="deleteRow('teachers','id','${esc(r.id)}','Teacher')">Delete</button>`:"—"}</td></tr>`).join("")}</table></div>`}
+ $("content").innerHTML=html
+}
+function addTeacherForm(){
+ if(!ownerOnly())return;openModal(`<h2>Add Teacher</h2><div class="split"><div class="field"><label>Teacher ID / User ID *</label><input id="t_teacher_id"></div><div class="field"><label>Full Name *</label><input id="t_full_name"></div></div><div class="split"><div class="field"><label>Subject</label><input id="t_subject"></div><div class="field"><label>Mobile</label><input id="t_mobile" maxlength="10"></div></div><div class="split"><div class="field"><label>Gmail</label><input id="t_email" type="email"></div><div class="field"><label>Status</label><select id="t_status"><option>Active</option><option>Inactive</option></select></div></div><button class="btn primary full" onclick="saveTeacher()">Save Teacher</button>`)
+}
+async function insertTeacher(primary){
+ let q=await db.from("teachers").insert(primary);if(!q.error)return q;
+ return await db.from("teachers").insert({name:primary.full_name,user_id:primary.teacher_id,subject:primary.subject||"",mobile:primary.mobile||"",email:primary.email||""})
+}
+async function saveTeacher(){
+ const r={teacher_id:v("t_teacher_id"),full_name:v("t_full_name"),subject:v("t_subject"),mobile:v("t_mobile"),email:v("t_email"),status:v("t_status")||"Active"};
+ if(!r.teacher_id||!r.full_name)return toast("Teacher ID aur Full Name required hai.",true);const q=await insertTeacher(r);if(q.error)return toast("Teacher save failed: "+errText(q.error),true);closeModal();toast("Teacher successfully added.");teachers()
+}
+async function attendance(){
+ const q=await db.from("attendance").select("id,student_id,attendance_date,status,marked_by").order("attendance_date",{ascending:false});
+ let html=`<div class="page-title"><div><h1>Attendance</h1><p class="muted">Mark Present, Absent or Late and keep a date-wise record.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="attendanceForm()">+ Mark Attendance</button>':""}</div>`;
+ if(q.error)html+=errorPanel("Attendance load failed",q.error);
+ else if(!q.data?.length)html+='<div class="panel empty">No attendance records yet. Click <b>+ Mark Attendance</b> to add the first record.</div>';
+ else html+=`<div class="panel table-wrap"><table class="table"><tr><th>Student ID</th><th>Date</th><th>Status</th><th>Marked By</th>${currentRole==="owner"?"<th>Action</th>":""}</tr>${q.data.map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.attendance_date||"—")}</td><td><span class="tag">${esc(r.status||"—")}</span></td><td>${esc(r.marked_by||"Owner")}</td>${currentRole==="owner"?`<td><button class="smallbtn danger" onclick="deleteRow('attendance','id','${esc(r.id)}','attendance')">Delete</button></td>`:""}</tr>`).join("")}</table></div>`;
+ $("content").innerHTML=html
+}
+async function attendanceForm(){
+ if(!ownerOnly())return;
+ const s=await db.from("students").select("id,student_id,full_name").order("full_name");
+ if(s.error)return toast("Students load failed: "+errText(s.error),true);
+ const opts=(s.data||[]).filter(x=>x.id!=null).map(x=>`<option value="${esc(x.id)}">${esc(x.student_id)} — ${esc(x.full_name)}</option>`).join("");
+ if(!opts)return toast("No students found.",true);
+ openModal(`<h2>Mark Attendance</h2>
+  <div class="notice">Database mein <b>attendance.student_id</b> numeric student record ID (students.id) hai. Upar Student ID sirf display ke liye hai.</div>
+  <div class="field"><label>Student *</label><select id="attStudent" class="student-select"><option value="">Select student</option>${opts}</select></div>
+  <div class="split"><div class="field"><label>Date *</label><input id="attDate" type="date" value="${today()}"></div>
+  <div class="field"><label>Status *</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div></div>
+  <button class="btn primary full" onclick="saveAttendance()">Save Attendance</button>`)
+}
+async function saveAttendance(){
+ const studentId=Number(v("attStudent")),attendanceDate=v("attDate"),status=v("attStatus");
+ if(!Number.isInteger(studentId)||studentId<=0||!attendanceDate||!status)return toast("Student, date aur status required hai.",true);
+ const existing=await db.from("attendance").select("id").eq("student_id",studentId).eq("attendance_date",attendanceDate).maybeSingle();
+ if(existing.error)return toast("Attendance check failed: "+errText(existing.error),true);
+ if(existing.data)return toast("Is student ki is date ki attendance already saved hai.",true);
+ const payload={student_id:studentId,attendance_date:attendanceDate,status,marked_by:sessionUser?.id||null};
+ const q=await db.from("attendance").insert(payload);
+ if(q.error)return toast("Attendance save failed: "+errText(q.error),true);
+ closeModal();toast("Attendance saved successfully.");attendance();
+}
+
+async function results(){
+ const q=await db.from("results").select("*").order("created_at",{ascending:false});
+ let html=`<div class="page-title"><div><h1>Results</h1><p class="muted">Academic result records.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="resultForm()">+ Add Result</button>':""}</div>`;
+ if(q.error)html+=errorPanel("Results load failed",q.error);
+ else if(!q.data?.length)html+='<div class="panel empty">No result records yet.</div>';
+ else html+=`<div class="panel table-wrap"><table class="table"><tr><th>Student ID</th><th>Subject</th><th>Marks</th><th>Grade</th>${currentRole==="owner"?"<th>Action</th>":""}</tr>${q.data.map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.subject)}</td><td>${esc(r.marks)}</td><td>${esc(r.grade||"—")}</td>${currentRole==="owner"?`<td><button class="smallbtn danger" onclick="deleteRow('results','id','${esc(r.id)}','result')">Delete</button></td>`:""}</tr>`).join("")}</table></div>`;
+ $("content").innerHTML=html
+}
+
+async function resultForm(){
+ if(!ownerOnly())return;
+ const s=await db.from("students").select("id,student_id,full_name").order("full_name");
+ if(s.error)return toast("Students load failed: "+errText(s.error),true);
+ const opts=(s.data||[]).filter(x=>x.id!=null).map(x=>`<option value="${esc(x.id)}">${esc(x.student_id)} — ${esc(x.full_name)}</option>`).join("");
+ if(!opts)return toast("No students found.",true);
+ openModal(`<h2>Add Result</h2>
+ <div class="notice">Database mein <b>results.student_id</b> numeric student record ID (students.id) hai.</div>
+ <div class="field"><label>Student *</label><select id="resStudent" class="student-select"><option value="">Select student</option>${opts}</select></div>
+ <div class="split"><div class="field"><label>Subject *</label><input id="resSubject"></div><div class="field"><label>Marks *</label><input id="resMarks" type="number" min="0" max="100"></div></div>
+ <div class="field"><label>Grade</label><input id="resGrade" placeholder="A / B / C"></div>
+ <button class="btn primary full" onclick="saveResult()">Save Result</button>`)
+}
+async function saveResult(){
+ const studentId=Number(v("resStudent")),marks=Number(v("resMarks")),subject=v("resSubject"),grade=v("resGrade");
+ if(!Number.isInteger(studentId)||studentId<=0||!subject||!Number.isFinite(marks)||marks<0||marks>100)return toast("Student, subject aur valid marks (0-100) required hain.",true);
+ const r={student_id:studentId,subject,marks,grade};
+ const q=await db.from("results").insert(r);
+ if(q.error)return toast("Result save failed: "+errText(q.error),true);
+ closeModal();toast("Result saved.");results()
+}
+async function courses(){
+ const q=await db.from("courses").select("*").order("created_at",{ascending:false});let html=`<div class="page-title"><div><h1>Courses</h1><p class="muted">Campus course catalogue.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="courseForm()">+ Add Course</button>':""}</div>`;
+ if(q.error)html+=errorPanel("Courses load failed",q.error);else if(!q.data?.length)html+='<div class="panel empty">No course records yet.</div>';else{const cols=["course_code","course_name","duration"];html+=`<div class="panel table-wrap"><table class="table"><tr>${cols.map(c=>`<th>${c.replaceAll("_"," ")}</th>`).join("")}</tr>${q.data.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]??"—")}</td>`).join("")}</tr>`).join("")}</table></div>`}
+ $("content").innerHTML=html
+}
+function courseForm(){if(!ownerOnly())return;openModal(`<h2>Add Course</h2><div class="split"><div class="field"><label>Course Code</label><input id="cCode"></div><div class="field"><label>Duration</label><input id="cDuration" placeholder="4 Years"></div></div><div class="field"><label>Course Name</label><input id="cName"></div><button class="btn primary full" onclick="saveCourse()">Save Course</button>`)}
+async function saveCourse(){
+ const r={course_code:v("cCode"),course_name:v("cName"),duration:v("cDuration")};if(!r.course_code||!r.course_name)return toast("Course code aur name required hai.",true);const q=await db.from("courses").insert(r);if(q.error)return toast("Course save failed: "+errText(q.error),true);closeModal();toast("Course added.");courses()
+}
+async function fees(){
+ const q=await db.from("fees").select("id,student_id,receipt_no,amount,fee_type,payment_method,payment_date,received_by,notes,created_at");
+ let rows=q.data||[];
+ if(q.error){
+  $("content").innerHTML=`<div class="page-title"><div><h1>Fees & Receipts</h1><p class="muted">Record payments and print receipts.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="feeForm()">+ Add Payment</button>':""}</div>${errorPanel("Fees load failed",q.error)}`;
+  return;
+ }
+ rows.sort((a,b)=>String(b.payment_date||b.created_at||"").localeCompare(String(a.payment_date||a.created_at||"")));
+ let html=`<div class="page-title"><div><h1>Fees & Receipts</h1><p class="muted">Record payments, view totals and print professional receipts.</p></div>${currentRole==="owner"?'<button class="btn primary" onclick="feeForm()">+ Add Payment</button>':""}</div>`;
+ const total=rows.reduce((s,r)=>s+Number(r.amount||0),0);
+ html+=`<div class="cards"><div class="stat"><small>TOTAL PAYMENTS</small><b>${rows.length}</b></div><div class="stat"><small>TOTAL COLLECTED</small><b>₹${total.toLocaleString("en-IN")}</b></div></div>`;
+ if(!rows.length)html+='<div class="panel empty">No fee payments yet.</div>';
+ else html+=`<div class="panel table-wrap"><table class="table"><tr><th>Receipt No.</th><th>Student ID</th><th>Amount</th><th>Fee Type</th><th>Method</th><th>Date</th><th>Action</th></tr>${rows.map(r=>`<tr><td>${esc(r.receipt_no||"—")}</td><td>${esc(r.student_id||"—")}</td><td>₹${esc(r.amount??0)}</td><td>${esc(r.fee_type||"—")}</td><td>${esc(r.payment_method||"—")}</td><td>${esc(r.payment_date||"—")}</td><td><button class="smallbtn" onclick='printReceipt(${JSON.stringify(r).replaceAll("'","&#39;")})'>Print</button> ${currentRole==="owner"?`<button class="smallbtn danger" onclick="deleteRow('fees','id','${esc(r.id)}','fee')">Delete</button>`:""}</td></tr>`).join("")}</table></div>`;
+ $("content").innerHTML=html
+}
+async function feeForm(){
+ if(!ownerOnly())return;
+ const s=await db.from("students").select("id,student_id,full_name").order("full_name");
+ if(s.error)return toast("Students load failed: "+errText(s.error),true);
+ const opts=(s.data||[]).filter(x=>x.id!=null).map(x=>`<option value="${esc(x.id)}">${esc(x.student_id)} — ${esc(x.full_name)}</option>`).join("");
+ if(!opts)return toast("No students found.",true);
+ openModal(`<h2>Record Fee Payment</h2>
+ <div class="notice">Database mein <b>fees.student_id</b> numeric student record ID (students.id) hai. Student ID/User ID sirf display ke liye hai.</div>
+ <div class="field"><label>Student *</label><select id="feeStudent" class="student-select"><option value="">Select student</option>${opts}</select></div>
+ <div class="split"><div class="field"><label>Amount ₹ *</label><input id="feeAmount" type="number" min="1" step="1"></div>
+ <div class="field"><label>Fee Type *</label><select id="feeType"><option>Tuition Fee</option><option>Admission Fee</option><option>Exam Fee</option><option>Transport Fee</option><option>Other</option></select></div></div>
+ <div class="split"><div class="field"><label>Payment Method *</label><select id="feeMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select></div>
+ <div class="field"><label>Payment Date *</label><input id="feeDate" type="date" value="${today()}"></div></div>
+ <div class="field"><label>Notes</label><input id="feeNotes" placeholder="Optional note"></div>
+ <button class="btn primary full" onclick="saveFee()">Save & Print Receipt</button>`)
+}
+function makeReceiptNo(){return "RDC-"+new Date().getFullYear()+"-"+Date.now().toString().slice(-8)}
+async function saveFee(){
+ const studentId=Number(v("feeStudent")),amount=Number(v("feeAmount")),feeType=v("feeType"),paymentMethod=v("feeMethod"),paymentDate=v("feeDate"),notes=v("feeNotes");
+ if(!Number.isInteger(studentId)||studentId<=0||!Number.isFinite(amount)||amount<=0||!feeType||!paymentMethod||!paymentDate)return toast("Student, amount, fee type, method aur date required hai.",true);
+ const payload={student_id:studentId,receipt_no:makeReceiptNo(),amount,fee_type:feeType,payment_method:paymentMethod,payment_date:paymentDate,received_by:sessionUser?.id||null,notes:notes||null};
+ const q=await db.from("fees").insert(payload).select("id,student_id,receipt_no,amount,fee_type,payment_method,payment_date,received_by,notes,created_at").single();
+ if(q.error)return toast("Fee save failed: "+errText(q.error),true);
+ closeModal();toast("Fee payment saved successfully.");await fees();setTimeout(()=>printReceipt(q.data),350)
+}
+function printReceipt(r){
+ const amount=r.amount??0;
+ const type=r.fee_type??"—";
+ const method=r.payment_method??"—";
+ const date=r.payment_date??(r.created_at?String(r.created_at).slice(0,10):"—");
+ $("printArea").innerHTML=`<div class="receipt"><div class="receipt-head"><div class="logo mini-logo" style="margin:auto"><span>R</span></div><h1>Rashid Digi Campus</h1><p>Professional Student Management System</p><h2>FEE PAYMENT RECEIPT</h2></div>
+ <div class="receipt-row"><b>Receipt No.</b><span>${esc(r.receipt_no||"—")}</span></div>
+ <div class="receipt-row"><b>Student ID</b><span>${esc(r.student_id||"—")}</span></div>
+ <div class="receipt-row"><b>Amount Paid</b><strong>₹${esc(amount)}</strong></div>
+ <div class="receipt-row"><b>Fee Type</b><span>${esc(type)}</span></div>
+ <div class="receipt-row"><b>Payment Method</b><span>${esc(method)}</span></div>
+ <div class="receipt-row"><b>Payment Date</b><span>${esc(date)}</span></div>
+ ${r.notes?`<div class="receipt-row"><b>Notes</b><span>${esc(r.notes)}</span></div>`:""}
+ <p style="margin-top:55px"><b>Authorized by:</b> ${OWNER_NAME}</p><p style="text-align:center;color:#777;margin-top:40px">Computer-generated receipt.</p></div>`;
+ window.print()
+}
+
+async function profile(){
+ let p={full_name:OWNER_NAME,role:"owner",user_id:OWNER_ID,email:OWNER_EMAIL,mobile:"—",photo_url:OWNER_PHOTO};
+ if(currentRole!=="owner"){const q=await db.from("profiles").select("*").eq("id",sessionUser.id).maybeSingle();if(q.data)p=q.data}
+ const photo=p.photo_url||currentProfilePhoto||defaultProfilePhoto(); if(currentRole!=="owner")currentProfilePhoto=photo;
+ $("content").innerHTML=`<div class="page-title"><div><h1>Profile</h1><p class="muted">Account information.</p></div></div><div class="panel"><div class="profile-hero"><div class="photo-wrap"><img class="profile-photo" src="${esc(photo)}" onerror="this.src='${esc(defaultProfilePhoto())}'">${currentRole!=="owner"?`<div class="photo-actions"><button class="btn primary" onclick="openPhotoPicker()">📷 Add / Change Photo</button></div><div class="photo-hint">JPG, PNG or WEBP • automatically optimized</div>`:""}</div><div class="profile-hero-info"><div class="profile-name">${esc(p.full_name||sessionUser?.email||"User")}</div><span class="role">${esc((p.role||currentRole||"").toUpperCase())}</span>${currentRole!=="owner"?`<div class="profile-hero-actions"><button class="btn soft" onclick="openPhotoPicker()">🖼️ Update Profile Photo</button></div>`:""}</div></div><div class="profile-grid"><div class="info"><small>User ID</small><b>${esc(p.user_id||"—")}</b></div><div class="info"><small>Gmail</small><b>${esc(p.email||sessionUser?.email||"—")}</b></div><div class="info"><small>Mobile</small><b>${esc(p.mobile||"—")}</b></div><div class="info"><small>Account Role</small><b>${esc((p.role||currentRole||"").toUpperCase())}</b></div>${currentRole==="owner"?`<div class="info"><small>Owner WhatsApp ID</small><b>${esc(OWNER_WHATSAPP)}</b></div>`:""}</div></div>`;
+}
+function openPhotoPicker(){if(currentRole==="owner")return toast("Owner photo fixed hai.");openModal(`<h2>📷 Add / Change Profile Photo</h2><p class="muted">Teacher/Student ki photo select karo. Photo isi account ke naam se save hogi aur dobara login par automatically dikhegi.</p><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp" style="padding:12px;border:1px dashed var(--line);border-radius:13px;width:100%" onchange="previewProfilePhoto(this)"><div id="photoPreviewBox" class="hide"><img id="photoPreview" class="photo-preview"><button class="btn primary full" onclick="saveProfilePhoto()">💾 Save Profile Photo</button></div>`)}
+function previewProfilePhoto(input){const file=input.files?.[0];if(!file)return;if(!file.type.startsWith("image/"))return toast("Sirf image file select karo.",true);if(file.size>5*1024*1024)return toast("Photo 5 MB se chhoti honi chahiye.",true);const reader=new FileReader();reader.onload=()=>{$("photoPreview").src=reader.result;$('photoPreviewBox').classList.remove('hide')};reader.readAsDataURL(file)}
+function compressProfileImage(dataUrl){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const max=500;let w=img.width,h=img.height;if(w>h){if(w>max){h=Math.round(h*max/w);w=max}}else if(h>max){w=Math.round(w*max/h);h=max}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);resolve(c.toDataURL('image/jpeg',.78))};img.onerror=reject;img.src=dataUrl})}
+async function saveProfilePhoto(){const input=$("profilePhotoFile"),file=input?.files?.[0];if(!file)return toast("Pehle photo select karo.",true);if(!sessionUser)return toast("Login session missing hai.",true);try{const raw=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const optimized=await compressProfileImage(raw);const key=`rdc_profile_photo_${sessionUser.id}`;localStorage.setItem(key,optimized);currentProfilePhoto=optimized;$("topAvatar").src=optimized;try{await db.auth.updateUser({data:{photo_url:optimized}})}catch(e){}try{await db.from("profiles").update({photo_url:optimized}).eq("id",sessionUser.id)}catch(e){}try{if(currentRole==="student")await db.from("students").update({photo_url:optimized}).eq("auth_id",sessionUser.id);if(currentRole==="teacher")await db.from("teachers").update({photo_url:optimized}).eq("auth_id",sessionUser.id)}catch(e){}closeModal();toast("Profile photo successfully updated.");await profile()}catch(e){toast("Photo processing failed: "+errText(e),true)}}
+function errorPanel(title,e){return `<div class="panel"><b>${esc(title)}</b><p class="muted">${esc(errText(e))}</p><p class="muted">Supabase RLS policy ya table-column mismatch ho sakta hai.</p></div>`}
+async function deleteRow(table,key,value,label){
+ if(!ownerOnly()||!confirm("Delete this "+label+" record?"))return;const q=await db.from(table).delete().eq(key,value);if(q.error)return toast("Delete failed: "+errText(q.error),true);toast(label+" deleted.");go(table==="students"?"students":table==="teachers"?"teachers":table)
+}
+(async()=>{const s=await db.auth.getSession();if(s.data.session){sessionUser=s.data.session.user;await loadRole();enterApp()}})();
+</script>
+<div style="position:fixed;left:10px;bottom:8px;font-size:10px;color:#789;opacity:.7;z-index:9999">RDC PROFESSIONAL • OTP/LOGIN/OWNER RESET FIXED • SECURE USER-ID LOGIN • EXACT FEES/ATTENDANCE SCHEMA</div>
+</body>
+</html>
